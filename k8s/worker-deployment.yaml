@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal-ansible-worker
+  namespace: automation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: temporal-ansible-worker
+  template:
+    metadata:
+      labels:
+        app: temporal-ansible-worker
+    spec:
+      containers:
+        - name: worker
+          image: mhcurlee/temporal-ansible-worker:1.0 
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TEMPORAL_ADDRESS
+              value: temporal-frontend.temporal.svc.cluster.local:7233
+          volumeMounts:
+            - name: ssh-key
+              mountPath: /ssh
+              readOnly: true
+      volumes:
+        - name: ssh-key
+          secret:
+            secretName: ubuntu-vm-ssh-key
+            defaultMode: 0400

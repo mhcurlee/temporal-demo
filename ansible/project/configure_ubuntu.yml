@@ -1,0 +1,29 @@
+---
+- name: Configure Ubuntu VM
+  hosts: ubuntu_vm 
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install baseline packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - vim
+          - htop
+        state: present
+        update_cache: true
+
+    - name: Create automation user
+      ansible.builtin.user:
+        name: temporal_demo
+        shell: /bin/bash
+        groups: sudo
+        append: true
+        state: present
+
+    - name: Create marker file
+      ansible.builtin.copy:
+        dest: /etc/temporal-demo.txt
+        content: "Configured by Temporal + Ansible\n"
+        mode: "0644"
